@@ -1,37 +1,41 @@
 import threading
 import socket
+
 # Connection Data
-host='127.0.0.1'
-port=5555
-#starting server
-server=socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-server.bind(host, port)
+host = '127.0.0.1'
+port = 5555
+
+# Starting server
+server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+server.bind((host, port))
 server.listen()
-#list for clients and their nicknames
-clients=[]
-nicknames=[]
-#fonction de brodcast 
-def brodcast(message):
+
+# List for clients and their nicknames
+clients = []
+nicknames = []
+
+# Fonction de broadcast
+def broadcast(message):
     for client in clients:
         client.send(message)
+
 def handle(client):
-    while true:
+    while True:
         try:
             message = client.recv(1024)
-            brodcast(message)
+            broadcast(message)
         except:
-            index=clients.index(client)
+            index = clients.index(client)
             clients.remove(client)
             client.close()
-            nickname=nicknames[index]
-            brodcast(f'{nickname} left the chat!'.encode('asci'))
+            nickname = nicknames[index]
+            broadcast(f'{nickname} left the chat!'.encode('ascii'))
             nicknames.remove(nickname)
             break
 
-def recieve():
+def receive():
     while True:
-        #accepter la connexion
-        client,address=server.accept()
+        client, address = server.accept()
         print(f"Connected with {str(address)}")
         client.send('NICK'.encode('ascii'))
         nickname = client.recv(1024).decode('ascii')
@@ -40,8 +44,6 @@ def recieve():
         print(f"Nickname of the client is {nickname}")
         broadcast(f"{nickname} joined the chat!".encode('ascii'))
         client.send('Connected to the server!'.encode('ascii'))
-
-        # Start Handling Thread For Client
         thread = threading.Thread(target=handle, args=(client,))
         thread.start()
 
